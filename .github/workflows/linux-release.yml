@@ -1,0 +1,63 @@
+name: Build and publish Linux release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag matching the package version
+        required: true
+        default: v0.1.0
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linux-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Validate version
+        run: |
+          node --input-type=commonjs -e 'const p=require("./package.json"); if(process.env.RELEASE_TAG!=="v"+p.version) throw new Error("Release tag must match package.json version");'
+      - name: Install dependencies
+        run: npm ci
+      - name: Test chess analysis
+        run: npm test
+      - name: Test desktop workflow
+        run: xvfb-run -a npm run test:desktop
+      - name: Build Linux packages
+        run: npm run dist
+      - name: Test packaged engine
+        run: xvfb-run -a node tests/packaged.mjs
+      - name: Prepare matching source and checksums
+        shell: bash
+        run: |
+          version="${RELEASE_TAG#v}"
+          git archive --format=tar.gz --prefix=chessigma/ --output="release/chessigma-${version}-source.tar.gz" HEAD
+          cd release
+          sha256sum "Chessigma-${version}.AppImage" "chessigma-${version}.tar.gz" "chessigma-${version}-source.tar.gz" > SHA256SUMS.txt
+      - name: Upload and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          version="${RELEASE_TAG#v}"
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "Chessigma ${version} — Linux desktop" --notes-file .github/linux-release-notes.md
+          fi
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --notes-file .github/linux-release-notes.md
+          gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber "release/Chessigma-${version}.AppImage" "release/chessigma-${version}.tar.gz" "release/chessigma-${version}-source.tar.gz" release/SHA256SUMS.txt
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
