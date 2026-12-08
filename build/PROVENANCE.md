@@ -1,0 +1,1 @@
+icon.svg is the application’s authored vector Sigma mark, matching the interface’s Sigma logo. icon.png was rasterized from the same exact vector geometry with Pillow for Linux desktop packaging. No external or generated raster imagery is used.

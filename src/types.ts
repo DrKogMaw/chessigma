@@ -1,0 +1,9 @@
+export type Game={id:string;pgn:string;white:string;black:string;whiteElo?:string;blackElo?:string;result:string;date:string;timeControl:string;event:string;source:string;moves:number;initialFen:string;opening:{eco:string;name:string}|null};
+export type Move={ply:number;number:number;color:'w'|'b';san:string;uci:string;from:string;to:string;before:string;after:string;grade:string;loss:number;accuracy:number;beforeCp:number;afterCp:number;mate:number|null;best:string|null;line:string[];depth:number};
+export type Side={accuracy:number|null;counts:Record<string,number>;averageLoss:number};
+export type Report={version:number;gameId:string;preset:string;engine:string;createdAt:string;opening:Game['opening'];moves:Move[];white:Side;black:Side;bestPly:number;worstPly:number;cacheHits:number};
+export type Progress={gameId:string;completed:number;total:number;cacheHits:number};
+export type ImportResult={added:number;errors:string[];games:Game[]};
+export type Library={games:Game[];reports:Record<string,Report>;settings:{preset:string};openingCount:number};
+export interface Bridge{library():Promise<Library>;importPgn(text:string):Promise<ImportResult>;openPgn():Promise<ImportResult|null>;download(input:{site:string;username:string}):Promise<ImportResult>;analyze(id:string,preset:string):Promise<Report>;cancel():Promise<void>;remove(id:string):Promise<Game[]>;exportReport(id:string):Promise<boolean>;settings(input:{preset:string}):Promise<{preset:string}>;onProgress(callback:(data:Progress)=>void):()=>void}
+declare global{interface Window{chessigma?:Bridge}}

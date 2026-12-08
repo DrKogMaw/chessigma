@@ -1,0 +1,101 @@
+{
+  "name": "chessigma",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline-first chess analysis for your desktop",
+  "author": "Chessigma contributors",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "desktop": "npm run build && electron .",
+    "build": "tsc -b && vite build",
+    "test": "node --test tests/*.test.mjs",
+    "test:desktop": "npm run build && node tests/desktop.mjs",
+    "dist": "npm run build && electron-builder --publish never --linux AppImage tar.gz",
+    "dist:win": "npm run build && electron-builder --publish never --win nsis",
+    "dist:mac": "npm run build && electron-builder --publish never --mac dmg"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^40.0.0",
+    "electron-builder": "^26.0.12",
+    "playwright": "^1.58.0",
+    "stockfish": "19.0.1",
+    "typescript": "~5.7.2",
+    "vite": "^6.1.0"
+  },
+  "build": {
+    "appId": "org.chessigma.desktop",
+    "productName": "Chessigma",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "desktop/**/*",
+      "core/**/*",
+      "data/**/*",
+      "docs/**/*",
+      "LICENSE",
+      "README.md",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "node_modules/stockfish/bin",
+        "to": "engine",
+        "filter": [
+          "stockfish-19-lite-single.js",
+          "stockfish-19-lite-single.wasm"
+        ]
+      },
+      {
+        "from": "node_modules/stockfish/Copying.txt",
+        "to": "engine/COPYING"
+      },
+      {
+        "from": "vendor-source",
+        "to": "engine/source"
+      }
+    ],
+    "linux": {
+      "category": "Game",
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "executableName": "chessigma",
+      "icon": "build/icon.png",
+      "syncDesktopName": true
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.board-games",
+      "hardenedRuntime": true
+    },
+    "publish": []
+  },
+  "desktopName": "chessigma.desktop",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DrKogMaw/chessigma.git"
+  },
+  "homepage": "https://github.com/DrKogMaw/chessigma",
+  "bugs": {
+    "url": "https://github.com/DrKogMaw/chessigma/issues"
+  }
+}

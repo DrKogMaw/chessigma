@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T00:03:00Z",
+  "title": "Design System: Chessigma Desktop",
+  "extensions": {
+    "shadows": [{"name":"dialog","value":"0 25px 90px #0006","purpose":"Separate import dialog from the active workspace."}],
+    "motion": [{"name":"dialog-enter","value":"220ms cubic-bezier(.16,1,.3,1)","purpose":"Introduce the import dialog with a small translation and clip reveal; reduced-motion disables it."}],
+    "breakpoints": [{"name":"wide","value":"1600px"},{"name":"compact","value":"1250px"},{"name":"narrow","value":"1050px"}]
+  },
+  "components": [],
+  "narrative": {"northStar":"Local chess review workbench","rules":["The board leads; the report explains.","Color supports chess notation and text.","Bundle all analysis assets locally."]}
+}

@@ -1,0 +1,3 @@
+bb37a0e777e0e2cf2dcfce7f135a6f06359d2cc0b9d5bb42da289aac2323a5fb  data/openings.json
+ed80e0ecb81bd6e417d22a1a3569898f01111ebaee41e3e80e9ae4579a23914b  data/demo-report.json
+a18aa8a871f5265014b110b3e07804ff3637899d2e189be6ded2b99e2c17a10e  vendor-source/stockfish.js-v19.0.1.tar.gz
